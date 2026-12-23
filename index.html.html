@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار تتبع لبنات الحركة والقلم (أنزل / ارفع القلم)</title>
+<style>
+  :root {
+    --primary: #4C97FF;
+    --primary-dark: #3373CC;
+    --motion: #4C97FF;
+    --pen: #0FBD8C;
+    --bg: #F4F7FC;
+    --card: #FFFFFF;
+    --text: #2C3E50;
+    --border: #DCE4EC;
+    --success: #28A745;
+    --danger: #DC3545;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 850px;
+    margin: 0 auto;
+  }
+  .header {
+    background: linear-gradient(135deg, #4C97FF, #0FBD8C);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .header h1 {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+  }
+  .header p {
+    margin: 0;
+    opacity: 0.95;
+    font-size: 15px;
+  }
+  .teacher-btn {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255,255,255,0.22);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.45);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s;
+  }
+  .teacher-btn:hover {
+    background: rgba(255,255,255,0.35);
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 1px solid var(--border);
+  }
+  .student-info {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 15px;
+  }
+  .form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    font-size: 15px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus {
+    border-color: var(--primary);
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--bg);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+  .q-title {
+    font-weight: bold;
+    font-size: 17px;
+    color: var(--primary-dark);
+  }
+  .q-badge {
+    background: #E8F1FF;
+    color: var(--primary-dark);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .scratch-workspace {
+    background: #F9FAFC;
+    border: 2px dashed #CBD5E1;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 12px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  .block {
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 14px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+  }
+  .b-motion { background: var(--motion); border: 1px solid #3373CC; }
+  .b-pen { background: var(--pen); border: 1px solid #0B8E69; }
+  .b-input {
+    background: white;
+    color: #333;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 13px;
+    min-width: 24px;
+    text-align: center;
+  }
+  .answer-box {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #F1F5F9;
+    padding: 12px;
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+  .answer-box label {
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .answer-box input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 2px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    background: white;
+  }
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    display: none;
+  }
+  .feedback.correct {
+    background: #D4EDDA;
+    color: #155724;
+    border: 1px solid #C3E6CB;
+    display: block;
+  }
+  .feedback.wrong {
+    background: #F8D7DA;
+    color: #721C24;
+    border: 1px solid #F5C6CB;
+    display: block;
+  }
+  .btn-submit {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 4px 10px rgba(40,167,69,0.3);
+    transition: 0.2s;
+  }
+  .btn-submit:hover {
+    background: #218838;
+  }
+  .btn-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+  .result-banner {
+    display: none;
+    background: #E8F5E9;
+    border: 2px solid var(--success);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    margin-top: 20px;
+  }
+  .result-banner h2 {
+    margin: 0 0 10px 0;
+    color: #1B5E20;
+  }
+  .server-status {
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .status-ok { background: #C8E6C9; color: #1B5E20; }
+  .status-warn { background: #FFF3CD; color: #856404; }
+
+  /* Teacher Dashboard Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 1000;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-content {
+    background: white;
+    max-width: 980px;
+    margin: 20px auto;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .close-btn {
+    background: #E2E8F0;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .teacher-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    background: #F8FAFC;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .btn-action {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+    font-size: 14px;
+  }
+  .btn-blue { background: var(--primary); }
+  .btn-green { background: var(--success); }
+  .btn-red { background: var(--danger); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px;
+    text-align: center;
+  }
+  th {
+    background: #F1F5F9;
+    font-weight: bold;
+  }
+  .cell-ok { background: #D4EDDA; color: #155724; font-weight: bold; }
+  .cell-err { background: #F8D7DA; color: #721C24; }
+  .note-box {
+    background: #E3F2FD;
+    color: #0D47A1;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #BBDEFB;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <button class="teacher-btn" onclick="openTeacherModal()">📊 لوحة المعلم والنتائج</button>
+    <h1>اختبار تتبع لبنات الحركة والقلم (Scratch)</h1>
+    <p>تتبع أوامر حركة الكائن وإنزال ورفع القلم بالترتيب ثم اكتب الناتج النهائي</p>
+  </div>
+
+  <div class="card">
+    <div class="student-info">
+      <div class="form-group">
+        <label for="studentName">اسم الطالب الثلاثي: *</label>
+        <input type="text" id="studentName" placeholder="اكتب اسمك الكامل هنا...">
+      </div>
+      <div class="form-group">
+        <label for="studentClass">الصف / الشعبة: *</label>
+        <input type="text" id="studentClass" placeholder="مثال: السادس أ">
+      </div>
+    </div>
+  </div>
+
+  <form id="quizForm" onsubmit="submitQuiz(event)">
+    <!-- Question 1: Coordinates -->
+    <div class="card">
+      <div class="q-header">
+        <span class="q-title">السؤال الأول: تتبع الموضع (س ، ص)</span>
+        <span class="q-badge">علامتان (علامة لكل إحداثي)</span>
+      </div>
+      <p>ما هو الموضع النهائي <strong>(س ، ص)</strong> الذي سيقف عنده الكائن بعد تنفيذ اللبنات التالية؟</p>
+      <div class="scratch-workspace">
+        <div class="block b-motion">اذهب إلى الموضع س: <span class="b-input">10</span> ص: <span class="b-input">-20</span></div>
+        <div class="block b-motion">غيّر الموضع س بمقدار <span class="b-input">30</span></div>
+        <div class="block b-motion">غيّر الموضع ص بمقدار <span class="b-input">50</span></div>
+      </div>
+      <div class="answer-box">
+        <label for="q1_x">الموضع النهائي س =</label>
+        <input type="number" id="q1_x" required placeholder="قيمة س" style="max-width: 140px;">
+        <label for="q1_y">الموضع النهائي ص =</label>
+        <input type="number" id="q1_y" required placeholder="قيمة ص" style="max-width: 140px;">
+      </div>
+      <div class="feedback" id="fb-q1"></div>
+    </div>
+
+    <!-- Question 2: Turning and Direction -->
+    <div class="card">
+      <div class="q-header">
+        <span class="q-title">السؤال الثاني: الاستدارة والاتجاه</span>
+        <span class="q-badge">علامة واحدة</span>
+      </div>
+      <p>ما هو الاتجاه النهائي بالدرجات الذي سيشير إليه الكائن بعد تنفيذ المقطع التالي؟</p>
+      <div class="scratch-workspace">
+        <div class="block b-motion">اتجه نحو الاتجاه <span class="b-input">90</span></div>
+        <div class="block b-motion">استدر ↻ (يمين) <span class="b-input">90</span> درجة</div>
+        <div class="block b-motion">استدر ↺ (يسار) <span class="b-input">45</span> درجة</div>
+      </div>
+      <div class="answer-box">
+        <label for="q2">الاتجاه النهائي للكائن =</label>
+        <input type="number" id="q2" required placeholder="اكتب الزاوية بالدرجات...">
+      </div>
+      <div class="feedback" id="fb-q2"></div>
+    </div>
+
+    <!-- Question 3: Pen Down / Pen Up Line Length -->
+    <div class="card">
+      <div class="q-header">
+        <span class="q-title">السؤال الثالث: إنزال القلم ورفعه</span>
+        <span class="q-badge">علامة واحدة</span>
+      </div>
+      <p>تتبع حركة الكائن وحالة القلم (أنزل / ارفع)، ما هو <strong>الطول الإجمالي للخط المرسوم</strong> على المنصة بالخطوات؟</p>
+      <div class="scratch-workspace">
+        <div class="block b-pen">أنزل القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">50</span> خطوة</div>
+        <div class="block b-pen">ارفع القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">40</span> خطوة</div>
+        <div class="block b-pen">أنزل القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">30</span> خطوة</div>
+      </div>
+      <div class="answer-box">
+        <label for="q3">طول الخط المرسوم الكلي =</label>
+        <input type="number" id="q3" required placeholder="اكتب عدد الخطوات المرسومة فقط...">
+      </div>
+      <div class="feedback" id="fb-q3"></div>
+    </div>
+
+    <!-- Question 4: Drawing without Loops (L Shape / Right Angle) -->
+    <div class="card">
+      <div class="q-header">
+        <span class="q-title">السؤال الرابع: تتبع الرسم المتتابع</span>
+        <span class="q-badge">علامة واحدة</span>
+      </div>
+      <p>ما هو <strong>عدد الخطوط المستقيمة المنفصلة</strong> التي ستظهر مرسومة على المنصة بعد تنفيذ اللبنات التالية؟</p>
+      <div class="scratch-workspace">
+        <div class="block b-pen">أنزل القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">60</span> خطوة</div>
+        <div class="block b-pen">ارفع القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">20</span> خطوة</div>
+        <div class="block b-pen">أنزل القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">60</span> خطوة</div>
+        <div class="block b-pen">ارفع القلم</div>
+      </div>
+      <div class="answer-box">
+        <label for="q4">عدد الخطوط المرسومة =</label>
+        <input type="number" id="q4" required placeholder="اكتب العدد (مثال: 1 أو 2 أو 3)...">
+      </div>
+      <div class="feedback" id="fb-q4"></div>
+    </div>
+
+    <!-- Question 5: Shape without Loops -->
+    <div class="card">
+      <div class="q-header">
+        <span class="q-title">السؤال الخامس: الشكل الهندسي المرسوم</span>
+        <span class="q-badge">علامة واحدة</span>
+      </div>
+      <p>عند تنفيذ المقطع البرمجي التالي، ما هو <strong>الشكل الهندسي</strong> الذي سيرسمه الكائن على المنصة؟</p>
+      <div class="scratch-workspace">
+        <div class="block b-pen">أنزل القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">80</span> خطوة</div>
+        <div class="block b-motion">استدر ↻ <span class="b-input">90</span> درجة</div>
+        <div class="block b-motion">تحرك <span class="b-input">80</span> خطوة</div>
+        <div class="block b-motion">استدر ↻ <span class="b-input">90</span> درجة</div>
+        <div class="block b-motion">تحرك <span class="b-input">80</span> خطوة</div>
+        <div class="block b-motion">استدر ↻ <span class="b-input">90</span> درجة</div>
+        <div class="block b-motion">تحرك <span class="b-input">80</span> خطوة</div>
+        <div class="block b-pen">ارفع القلم</div>
+      </div>
+      <div class="answer-box">
+        <label for="q5">اسم الشكل الهندسي الناتج:</label>
+        <input type="text" id="q5" required placeholder="مثال: مربع، مثلث، دائرة، خط مستقيم...">
+      </div>
+      <div class="feedback" id="fb-q5"></div>
+    </div>
+
+    <!-- Question 6: Final X position after forward/backward moves -->
+    <div class="card">
+      <div class="q-header">
+        <span class="q-title">السؤال السادس: الحركة للأمام والخلف</span>
+        <span class="q-badge">علامة واحدة</span>
+      </div>
+      <p>بدأ الكائن من نقطة الأصل <strong>(س: 0 ، ص: 0)</strong> متجهاً لليمين (الاتجاه 90). ما هي قيمة <strong>(س)</strong> النهائية بعد تنفيذ المقطع التالي؟</p>
+      <div class="scratch-workspace">
+        <div class="block b-motion">اذهب إلى الموضع س: <span class="b-input">0</span> ص: <span class="b-input">0</span></div>
+        <div class="block b-motion">اتجه نحو الاتجاه <span class="b-input">90</span></div>
+        <div class="block b-pen">أنزل القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">70</span> خطوة</div>
+        <div class="block b-pen">ارفع القلم</div>
+        <div class="block b-motion">تحرك <span class="b-input">-25</span> خطوة</div>
+      </div>
+      <div class="answer-box">
+        <label for="q6">قيمة الإحداثي (س) النهائية =</label>
+        <input type="number" id="q6" required placeholder="اكتب الرقم هنا...">
+      </div>
+      <div class="feedback" id="fb-q6"></div>
+    </div>
+
+    <button type="submit" class="btn-submit" id="submitBtn">تسليم الاختبار وإرسال الإجابة</button>
+  </form>
+
+  <div class="result-banner" id="resultBanner">
+    <h2 id="scoreDisplay"></h2>
+    <div id="serverStatus" class="server-status"></div>
+    <p id="subMessage">شكراً لمشاركتك في الاختبار.</p>
+  </div>
+</div>
+
+<!-- Teacher Dashboard Modal -->
+<div class="modal" id="teacherModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>📊 لوحة المعلم: إجابات الطلاب</h2>
+      <button class="close-btn" onclick="closeTeacherModal()">إغلاق ✖</button>
+    </div>
+
+    <div class="note-box" id="serverModeInfo">
+      <strong>حالة الربط بالسيرفر:</strong> <span id="modeLabel">وضع التخزين المحلي (لم يتم وضع رابط Google Script بعد)</span>
+    </div>
+
+    <div class="teacher-actions">
+      <button class="btn-action btn-blue" onclick="loadResults()">🔄 تحديث الجدول من السيرفر</button>
+      <button class="btn-action btn-green" onclick="exportCSV()">📥 تحميل النتائج كملف Excel (CSV)</button>
+      <button class="btn-action btn-red" onclick="clearLocalRecords()">🗑️ مسح السجل المحلي</button>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table id="resultsTable">
+        <thead>
+          <tr>
+            <th>اسم الطالب</th>
+            <th>الصف</th>
+            <th>العلامة (من 7)</th>
+            <th>س1 (س=40, ص=30)</th>
+            <th>س2 (135)</th>
+            <th>س3 (80)</th>
+            <th>س4 (2)</th>
+            <th>س5 (مربع)</th>
+            <th>س6 (45)</th>
+            <th>الوقت</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // ضع رابط Google Apps Script Web App هنا بعد نشره لربط الاختبار بالسيرفر تلقائياً
+  // مثال: const SERVER_URL = "https://script.google.com/macros/s/AKfycbx.../exec";
+  const SERVER_URL = "https://script.google.com/macros/s/AKfycbzZ1zjPVaOWPUkMBT2YTenUy1obg-qpmigz6amqq1Q0QbzjIbwmj6x6tF7Weakw2VD-/exec"; 
+  // =========================================================================
+
+  const STORAGE_KEY = 'scratch_pen_up_down_quiz_v1';
+  let currentRecords = [];
+
+  function normalizeArabic(text) {
+    return text.trim()
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/^ال/, '')
+      .replace(/["'«»]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+
+  async function submitQuiz(e) {
+    e.preventDefault();
+    const name = document.getElementById('studentName').value.trim();
+    const sClass = document.getElementById('studentClass').value.trim();
+    if (!name || !sClass) {
+      alert('الرجاء إدخال اسم الطالب والصف قبل التسليم!');
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerText = 'جاري التصحيح وإرسال النتيجة...';
+
+    const a1x = Number(document.getElementById('q1_x').value);
+    const a1y = Number(document.getElementById('q1_y').value);
+    const a2 = Number(document.getElementById('q2').value);
+    const a3 = Number(document.getElementById('q3').value);
+    const a4 = Number(document.getElementById('q4').value);
+    const a5 = document.getElementById('q5').value.trim();
+    const a6 = Number(document.getElementById('q6').value);
+
+    let score = 0;
+
+    // Q1 (2 points)
+    const c1x = (a1x === 40);
+    const c1y = (a1y === 30);
+    if (c1x) score++;
+    if (c1y) score++;
+    showFeedback('fb-q1', (c1x && c1y), 'الإجابة الصحيحة: س = 40 (10 + 30) ، ص = 30 (-20 + 50)');
+
+    // Q2
+    const c2 = (a2 === 135);
+    if (c2) score++;
+    showFeedback('fb-q2', c2, 'الإجابة الصحيحة: 135 درجة (90 + 90 - 45 = 135)');
+
+    // Q3
+    const c3 = (a3 === 80);
+    if (c3) score++;
+    showFeedback('fb-q3', c3, 'الإجابة الصحيحة: 80 خطوة (50 خطوة والقلم نازل + 30 خطوة والقلم نازل)');
+
+    // Q4
+    const c4 = (a4 === 2);
+    if (c4) score++;
+    showFeedback('fb-q4', c4, 'الإجابة الصحيحة: 2 (خط طوله 60، ثم فراغ طوله 20، ثم خط ثانٍ طوله 60)');
+
+    // Q5
+    const norm5 = normalizeArabic(a5);
+    const c5 = (norm5.includes('مربع'));
+    if (c5) score++;
+    showFeedback('fb-q5', c5, 'الإجابة الصحيحة: مربع (4 أضلاع متساوية بطول 80 وزوايا قائمة 90 درجة)');
+
+    // Q6
+    const c6 = (a6 === 45);
+    if (c6) score++;
+    showFeedback('fb-q6', c6, 'الإجابة الصحيحة: 45 (تقدم 70 خطوة ثم تراجع 25 خطوة: 70 - 25 = 45)');
+
+    const record = {
+      id: Date.now(),
+      name: name,
+      sClass: sClass,
+      score: score,
+      total: 7,
+      q1: `س=${a1x}, ص=${a1y}`, c1: (c1x && c1y),
+      q2: a2, c2: c2,
+      q3: a3, c3: c3,
+      q4: a4, c4: c4,
+      q5: a5, c5: c5,
+      q6: a6, c6: c6,
+      time: new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
+    };
+
+    // Save locally as backup
+    saveLocalRecord(record);
+
+    const statusEl = document.getElementById('serverStatus');
+    if (SERVER_URL && SERVER_URL.startsWith('http')) {
+      try {
+        await fetch(SERVER_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        statusEl.className = 'server-status status-ok';
+        statusEl.innerText = '✔ تم إرسال إجابتك وحفظها في سجل المعلم على السيرفر بنجاح!';
+      } catch (err) {
+        statusEl.className = 'server-status status-warn';
+        statusEl.innerText = '⚠ تم حفظ نتيجتك على الجهاز (تعذر الاتصال بالسيرفر حالياً).';
+      }
+    } else {
+      statusEl.className = 'server-status status-ok';
+      statusEl.innerText = '✔ تم حفظ إجابتك بنجاح!';
+    }
+
+    document.getElementById('scoreDisplay').innerText = `أحسنت يا ${name}! علامتك هي: ${score} من 7`;
+    document.getElementById('resultBanner').style.display = 'block';
+    btn.innerText = 'تم تسليم الاختبار';
+    document.getElementById('resultBanner').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showFeedback(id, isCorrect, text) {
+    const el = document.getElementById(id);
+    el.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+    el.innerText = (isCorrect ? '✔ إجابة صحيحة! ' : '✘ إجابة خاطئة. ') + text;
+  }
+
+  function getLocalRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLocalRecord(rec) {
+    const list = getLocalRecords();
+    list.push(rec);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function openTeacherModal() {
+    const pass = prompt('أدخل رمز المعلم (الرمز الافتراضي: 1234):');
+    if (pass === '1234') {
+      document.getElementById('teacherModal').style.display = 'block';
+      loadResults();
+    } else if (pass !== null) {
+      alert('رمز غير صحيح!');
+    }
+  }
+
+  function closeTeacherModal() {
+    document.getElementById('teacherModal').style.display = 'none';
+  }
+
+  async function loadResults() {
+    const tbody = document.getElementById('resultsBody');
+    const modeLabel = document.getElementById('modeLabel');
+
+    if (SERVER_URL && SERVER_URL.startsWith('http')) {
+      modeLabel.innerText = 'متصل بالسيرفر السحابي (Google Sheets) 🟢';
+      tbody.innerHTML = '<tr><td colspan="10">جاري جلب إجابات الطلاب من السيرفر...</td></tr>';
+      try {
+        const res = await fetch(SERVER_URL);
+        const data = await res.json();
+        currentRecords = data;
+        renderTable(currentRecords);
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="10">تعذر جلب البيانات من السيرفر. تأكد من إعدادات النشر (Anyone).</td></tr>';
+      }
+    } else {
+      modeLabel.innerText = 'وضع التخزين المحلي (لعرض إجابات جميع الطلاب أونلاين، أضف رابط السيرفر في الكود)';
+      currentRecords = getLocalRecords();
+      renderTable(currentRecords);
+    }
+  }
+
+  function renderTable(list) {
+    const tbody = document.getElementById('resultsBody');
+    tbody.innerHTML = '';
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10">لا توجد إجابات مسجلة حتى الآن.</td></tr>';
+      return;
+    }
+    list.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(r.name)}</strong></td>
+        <td>${escapeHtml(r.sClass)}</td>
+        <td><strong>${r.score} / ${r.total}</strong></td>
+        <td class="${r.c1 ? 'cell-ok' : 'cell-err'}">${escapeHtml(r.q1)}</td>
+        <td class="${r.c2 ? 'cell-ok' : 'cell-err'}">${r.q2}</td>
+        <td class="${r.c3 ? 'cell-ok' : 'cell-err'}">${r.q3}</td>
+        <td class="${r.c4 ? 'cell-ok' : 'cell-err'}">${r.q4}</td>
+        <td class="${r.c5 ? 'cell-ok' : 'cell-err'}">${escapeHtml(r.q5)}</td>
+        <td class="${r.c6 ? 'cell-ok' : 'cell-err'}">${r.q6}</td>
+        <td>${escapeHtml(r.time)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function clearLocalRecords() {
+    if (confirm('هل أنت متأكد من مسح السجل المحلي على هذا المتصفح؟')) {
+      localStorage.removeItem(STORAGE_KEY);
+      if (!SERVER_URL) loadResults();
+    }
+  }
+
+  function exportCSV() {
+    if (!currentRecords || currentRecords.length === 0) {
+      alert('لا توجد بيانات لتصديرها!');
+      return;
+    }
+    let csv = '﻿';
+    csv += 'اسم الطالب,الصف,العلامة,س1 (س=40 ص=30),س2 (135),س3 (80),س4 (2),س5 (مربع),س6 (45),وقت التسليم
+';
+    currentRecords.forEach(r => {
+      const row = [
+        `"${r.name}"`, `"${r.sClass}"`, `${r.score}/${r.total}`,
+        `"${r.q1}"`, r.q2, r.q3, r.q4, `"${r.q5}"`, r.q6, `"${r.time}"`
+      ];
+      csv += row.join(',') + '
+';
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'نتائج_اختبار_الحركة_والقلم.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+</script>
+</body>
+</html>
